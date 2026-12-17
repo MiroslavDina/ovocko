@@ -1,0 +1,57 @@
+const express = require('express');
+const fs = require('fs');
+const path = require('path');
+const app = express();
+const PORT = 80;
+const DB_FILE = path.join(__dirname, 'database.json');
+
+app.use(express.json());
+app.use(express.static(path.join(__dirname, 'public')));
+
+// Načítanie databázy
+function readDB() {
+    if (!fs.existsSync(DB_FILE)) {
+        fs.writeFileSync(DB_FILE, JSON.stringify([]));
+        return [];
+    }
+    try {
+        return JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
+    } catch (e) {
+        return [];
+    }
+}
+
+// Zápis do databázy
+function writeDB(data) {
+    fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2));
+}
+
+// API: Získať TOP 7
+app.get('/api/collects', (req, res) => {
+    res.json(readDB());
+});
+
+// API: Uložiť nový výber
+app.post('/api/collects', (req, res) => {
+    let { name, score } = req.body;
+    score = parseInt(score);
+
+    const letterRegex = /^[a-zA-Zá-žÁ-Ž]+$/;
+    if (!name || !letterRegex.test(name) || name.length > 10 || isNaN(score)) {
+        return res.status(400).json({ error: "Neplatné údaje alebo meno!" });
+    }
+
+    let collects = readDB();
+    collects.push({ name, score });
+    
+    // Zoradenie: Najvyšší výber stále na 1. mieste
+    collects.sort((a, b) => b.score - a.score);
+    collects = collects.slice(0, 7);
+
+    writeDB(collects);
+    res.json(collects);
+});
+
+app.listen(PORT, () => {
+    console.log(`Server beží na vnútornej sieti na porte ${PORT}`);
+});

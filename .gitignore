@@ -1,0 +1,7 @@
+node_modules/
+.env
+.env.*
+*.zip
+*.log
+__pycache__/
+.venv/

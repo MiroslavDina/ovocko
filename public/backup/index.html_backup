@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ovocko Slot Automat</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <h1>Ovocko</h1>
+    
+    <div class="game-layout">
+        <div class="side-panel paytable-container">
+            <h2>💰 VÝHRY (x stávka)</h2>
+            <div class="paytable-grid">
+                <div class="pay-row"><span>💎 3x</span> <strong>50x</strong></div>
+                <div class="pay-row"><span>🔔 3x</span> <strong>15x</strong></div>
+                <div class="pay-row"><span>🍇 3x</span> <strong>8x</strong></div>
+                <div class="pay-row"><span>🍊 3x</span> <strong>5x</strong></div>
+                <div class="pay-row"><span>🍋 3x</span> <strong>4x</strong></div>
+                <div class="pay-row"><span>🍒 3x</span> <strong>3x</strong></div>
+                <div class="pay-row highlight"><span>Akékoľvek 2x</span> <strong>0.5x</strong></div>
+            </div>
+        </div>
+
+        <div class="machine-container">
+            <div class="status-panel">
+                <div>Kredity: <span id="credits-val" class="credits">100</span></div>
+                <div>Stávka: <span id="bet-val" class="bet">10</span></div>
+            </div>
+
+            <div class="slots-display">
+                <div class="reel-window"><div id="reel1" class="reel-strip"></div></div>
+                <div class="reel-window"><div id="reel2" class="reel-strip"></div></div>
+                <div class="reel-window"><div id="reel3" class="reel-strip"></div></div>
+            </div>
+
+            <div class="controls">
+                <button id="mute-btn" class="sound-btn">🔊 Zvuk: ZAP</button>
+                <button id="spin-btn" class="main-spin-btn">ZATOČIŤ!</button>
+                
+                <div class="secondary-controls">
+                    <button id="collect-btn" class="collect-btn">💰 VÝBER</button>
+                    <button id="reset-btn" class="reset-btn">Reset</button>
+                </div>
+            </div>
+
+            <div id="message" class="message-box">Hra pripravená!</div>
+        </div>
+
+        <div class="side-panel collects-container">
+            <h2>🏆 TOP 7 VÝBEROV</h2>
+            <ul id="collect-list" class="score-list"></ul>
+        </div>
+    </div>
+
+    <div id="score-modal" class="modal">
+        <div class="modal-content">
+            <h3 class="modal-title">💰 Skvelý výber!</h3>
+            <p>Tvoj výber: <span id="modal-score" style="color: #f5a623; font-weight: bold;">0</span> kreditov</p>
+            <input type="text" id="player-name" maxlength="10" placeholder="Meno (iba písmená, max 10)" autocomplete="off">
+            <button id="save-score-btn" class="save-btn">POTVRDIŤ ZÁPIS</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

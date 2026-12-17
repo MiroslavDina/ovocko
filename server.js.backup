@@ -1,0 +1,88 @@
+const express = require('express');
+const path = require('path');
+const fs = require('fs');
+
+const app = express();
+const PORT = process.env.PORT || 80;
+
+const DATA_FILE = path.join(__dirname, 'data', 'leaderboard.json');
+const lastWriteByIP = new Map();
+
+function loadLeaderboard() {
+    try {
+        if (fs.existsSync(DATA_FILE)) {
+            const data = fs.readFileSync(DATA_FILE, 'utf8');
+            return JSON.parse(data);
+        }
+    } catch (error) {
+        console.error("Chyba pri načítaní leaderboard.json:", error);
+    }
+    return [];
+}
+
+function saveLeaderboard(data) {
+    try {
+        const dir = path.dirname(DATA_FILE);
+        if (!fs.existsSync(dir)) {
+            fs.mkdirSync(dir, { recursive: true });
+        }
+        fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2), 'utf8');
+    } catch (error) {
+        console.error("Chyba pri zápise do leaderboard.json:", error);
+    }
+}
+
+let collectsMemory = loadLeaderboard();
+
+app.use(express.json());
+app.use('/slot', express.static(path.join(__dirname, 'public')));
+
+// Správna cesta zhodná s frontendom
+app.get('/slot/api/collects', (req, res) => {
+    res.json(collectsMemory);
+});
+
+// Správna cesta pre zápis
+app.post('/slot/api/collects', (req, res) => {
+    const { name, score } = req.body;
+    const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress;
+    const now = Date.now();
+    
+    if (lastWriteByIP.has(ip) && (now - lastWriteByIP.get(ip) < 1000)) {
+        return res.status(429).json({ error: 'Príliš rýchle posielanie dát! Max 1 zápis za sekundu.' });
+    }
+    lastWriteByIP.set(ip, now);
+
+    if (!name || typeof score !== 'number' || score <= 0) {
+        return res.status(400).json({ error: 'Neplatné dáta' });
+    }
+
+    if (score > 1500) {
+        return res.status(400).json({ error: 'Podozrivo vysoké skóre!' });
+    }
+
+    const letterRegex = /^[a-zA-Zá-žÁ-Ž]+$/;
+    if (!letterRegex.test(name) || name.length > 10) {
+        return res.status(400).json({ error: 'Neplatné meno (povolené sú len písmená, max 10 znakov)' });
+    }
+
+    collectsMemory.push({ name, score });
+    collectsMemory.sort((a, b) => b.score - a.score);
+    collectsMemory = collectsMemory.slice(0, 7);
+
+    saveLeaderboard(collectsMemory);
+    res.json({ success: true, leaderboard: collectsMemory });
+});
+
+app.get('/', (req, res) => { res.redirect('/slot/'); });
+
+setInterval(() => {
+    const expiryTime = Date.now() - 5000;
+    for (const [ip, time] of lastWriteByIP.entries()) {
+        if (time < expiryTime) lastWriteByIP.delete(ip);
+    }
+}, 300000);
+
+app.listen(PORT, () => {
+    console.log(`🔒 Server beží na porte ${PORT}. API dostupné na /slot/api/collects`);
+});

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ovocko Slot Automat</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-container">
+        <h1 class="game-title">OVOCKO</h1>
+        <div class="main-layout">
+            
+            <div class="side-panel paytable">
+                <h3>💰 VÝHRY (x stávka)</h3>
+                <ul>
+                    <li>💎 3x = 50x</li>
+                    <li>🔔 3x = 15x</li>
+                    <li>🍇 3x = 8x</li>
+                    <li>🍊 3x = 5x</li>
+                    <li>🍋 3x = 4x</li>
+                    <li>🍒 3x = 3x</li>
+                </ul>
+            </div>
+
+            <div class="slot-machine" id="machine-frame">
+                <div class="reels-container">
+                    <div class="reel" id="reel1"><div class="symbol">🍒</div></div>
+                    <div class="reel" id="reel2"><div class="symbol">🍒</div></div>
+                    <div class="reel" id="reel3"><div class="symbol">🍒</div></div>
+                </div>
+
+                <div class="display-panel">
+                    <div class="credits">KREDIT: <span id="credits-val">100</span></div>
+                    <div id="message">Hra pripravená!</div>
+                </div>
+
+                <div class="controls">
+                    <button id="spin-btn">🎰 TOČIŤ </button>
+                    <button id="double-btn" class="double-btn">🔥 DOUBLE </button>
+                    <button id="collect-btn">💰 VÝBER</button>
+                    <button id="reset-btn">🔄 RESET</button>
+                    <button id="mute-btn" class="mute-btn">🔊 Zvuk: ZAP</button>
+                </div>
+            </div>
+
+            <div class="side-panel leaderboard">
+                <h3>🏆 TOP 7 VÝBEROV</h3>
+                <ul id="collect-list"></ul>
+            </div>
+        </div>
+    </div>
+
+    <div id="score-modal" class="modal">
+        <div class="modal-content">
+            <h2>💰 Skvelý výber!</h2>
+            <p>Tvoj výber: <span id="modal-score">0</span> kreditov</p>
+            <input type="text" id="player-name" placeholder="Zadaj svoje meno" maxlength="10" autocomplete="off">
+            <button id="save-score-btn">POTVRDIŤ ZÁPIS</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
